@@ -1,49 +1,121 @@
+/* Generational Profits on superpos.
+   Brand: Treasury green (#0B6B3A) replaces Mirae red as the fill accent.
+   Market colours: --gp-up / --gp-down for text, --gp-*-fill behind paper text.
+   html[data-gp-conv="kr"] swaps to the Korean convention (red up, blue down). */
+
+:root,
+[data-sp-theme="dark"],
+[data-sp-theme="light"],
+[data-sp-theme="system"] {
+  --sp-brand: #0b6b3a;
+  --sp-on-brand: #f6f5f2;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gp-up: #34d399;
+  --gp-down: #ff6b6b;
+  --gp-up-fill: #0f7a45;
+  --gp-down-fill: #c42b2b;
+  --gp-flat: var(--sp-text-muted);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html[data-gp-conv="kr"] {
+  --gp-up: #ff6b6b;
+  --gp-down: #4d9bff;
+  --gp-up-fill: #c42b2b;
+  --gp-down-fill: #1f5fd6;
+}
+[data-sp-theme="light"] {
+  --gp-up: #0f7a45;
+  --gp-down: #b42323;
+}
+html[data-sp-theme="light"][data-gp-conv="kr"] {
+  --gp-up: #b42323;
+  --gp-down: #1f5fd6;
+}
+@media (prefers-color-scheme: light) {
+  [data-sp-theme="system"] {
+    --gp-up: #0f7a45;
+    --gp-down: #b42323;
+  }
+  html[data-sp-theme="system"][data-gp-conv="kr"] {
+    --gp-up: #b42323;
+    --gp-down: #1f5fd6;
   }
 }
 
-html {
-  height: 100%;
-}
+/* Errors stay red even though the brand is green. */
+.sp-notice[data-tone="error"] { border-left-color: #c42b2b; }
+.sp-field-error::before { background: #c42b2b; }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
+html, body { margin: 0; background: var(--sp-surface); color: var(--sp-text); font-family: var(--sp-font-sans); }
+* { box-sizing: border-box; }
 
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+.up { color: var(--gp-up); }
+.down { color: var(--gp-down); }
+.flat { color: var(--gp-flat); }
+.na { color: var(--sp-text-subtle); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: var(--sp-font-mono); }
+.muted { color: var(--sp-text-muted); }
+.subtle { color: var(--sp-text-subtle); }
+.label { font-size: 12px; line-height: 16px; color: var(--sp-text-subtle); }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+/* Brand lockup */
+.gp-lockup { display: inline-flex; align-items: center; gap: 10px; color: var(--sp-text); text-decoration: none; }
+.gp-lockup-word { font-size: 15px; letter-spacing: 0.02em; white-space: nowrap; line-height: 1; }
+.gp-lockup-word b { font-weight: 700; }
+.gp-lockup-word span { font-weight: 300; margin-left: 0.26em; }
+.gp-tile { width: 28px; height: 28px; background: var(--sp-brand); border-radius: var(--sp-radius-sm); display: inline-flex; align-items: center; justify-content: center; flex: none; }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* Trade screen */
+.gp-page { display: flex; flex-direction: column; gap: var(--sp-space-4); padding: var(--sp-space-6); min-width: 0; }
+.gp-instruments { display: flex; gap: var(--sp-space-2); }
+.gp-inst { display: flex; flex-direction: column; gap: 2px; min-width: 150px; padding: 8px 12px; border: 1px solid var(--sp-line); border-radius: var(--sp-radius-xs); background: var(--sp-surface-raised); color: var(--sp-text); text-decoration: none; font: inherit; text-align: left; cursor: pointer; }
+.gp-inst[aria-current="true"] { border-color: var(--sp-brand); box-shadow: inset 0 -2px 0 var(--sp-brand); }
+.gp-inst:focus-visible { outline: 2px solid var(--sp-text); outline-offset: 2px; }
+.gp-inst-id { font-size: 13px; font-weight: 500; }
+.gp-inst-px { font-size: 14px; }
+.gp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px 320px; gap: var(--sp-space-4); align-items: start; }
+@media (max-width: 1200px) { .gp-grid { grid-template-columns: minmax(0, 1fr) 320px; } .gp-book-panel { grid-column: 2; grid-row: 1; } .gp-ticket-panel { grid-column: 2; } }
+@media (max-width: 800px) { .gp-grid { grid-template-columns: minmax(0, 1fr); } .gp-book-panel, .gp-ticket-panel { grid-column: auto; grid-row: auto; } }
+.gp-panel { background: var(--sp-surface-raised); border: 1px solid var(--sp-line); border-radius: var(--sp-radius-xs); padding: var(--sp-space-4); display: flex; flex-direction: column; gap: var(--sp-space-3); min-width: 0; }
+.gp-panel h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; }
+.gp-chart { position: relative; height: 420px; min-width: 0; }
+@media (max-width: 800px) { .gp-chart { height: 300px; } }
+.gp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-space-3) var(--sp-space-6); }
+.gp-last { font-size: 32px; line-height: 36px; font-weight: 700; }
+.gp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--sp-space-3); }
+.gp-stat { display: flex; flex-direction: column; gap: 2px; }
+.gp-stat .v { font-size: 14px; }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+.gp-book { width: 100%; border-collapse: collapse; font-family: var(--sp-font-mono); font-size: 12px; line-height: 20px; }
+.gp-book td { padding: 0 4px; text-align: right; white-space: nowrap; position: relative; }
+.gp-book td:first-child { text-align: left; }
+.gp-book .bar { position: absolute; inset: 1px 0 1px auto; opacity: 0.14; pointer-events: none; }
+.gp-book .mid td { padding: 6px 4px; border-top: 1px solid var(--sp-line); border-bottom: 1px solid var(--sp-line); font-family: var(--sp-font-sans); }
+.gp-book button { all: unset; cursor: pointer; }
+.gp-book button:focus-visible { outline: 1px solid var(--sp-text); }
+
+.gp-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-space-2); }
+.gp-trade-btn { height: 44px; border: 0; border-radius: var(--sp-radius-sm); font: 500 14px var(--sp-font-sans); color: #f6f5f2; cursor: pointer; padding: 0 12px; }
+.gp-trade-btn[data-side="buy"] { background: var(--gp-up-fill); }
+.gp-trade-btn[data-side="sell"] { background: var(--gp-down-fill); }
+.gp-trade-btn:hover { text-decoration: underline; }
+.gp-trade-btn:focus-visible { outline: 2px solid var(--sp-text); outline-offset: 2px; }
+.gp-trade-btn:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+.gp-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-space-2); padding: var(--sp-space-2) 0; }
+.gp-sides .gp-confirm { grid-column: 1 / -1; order: -1; }
+.gp-confirm p { margin: 0; flex: 1 1 100%; font-size: 14px; }
+.gp-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.gp-kv dt { color: var(--sp-text-subtle); }
+.gp-kv dd { margin: 0; text-align: right; }
+.gp-hint { font-size: 12px; line-height: 16px; color: var(--sp-text-subtle); margin: 0; }
+kbd { font-family: var(--sp-font-mono); font-size: 11px; padding: 0 4px; border: 1px solid var(--sp-line); border-radius: 2px; }
+
+.gp-doc { max-width: 880px; display: flex; flex-direction: column; gap: var(--sp-space-4); font-size: 15px; line-height: 24px; }
+.gp-doc h2 { margin: var(--sp-space-4) 0 0; font-size: 20px; line-height: 28px; font-weight: 500; }
+.gp-doc pre { background: var(--sp-surface-sunken); padding: var(--sp-space-4); overflow-x: auto; font-family: var(--sp-font-mono); font-size: 13px; line-height: 20px; margin: 0; }
+.gp-doc code { font-family: var(--sp-font-mono); font-size: 13px; }
+.gp-doc table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.gp-doc th, .gp-doc td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--sp-line); vertical-align: top; }
+.gp-scroll { overflow-x: auto; }

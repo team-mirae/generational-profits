@@ -6,19 +6,37 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@team-mirae/superpos": "^0.1.0",
+    "ccxt": "^4.5.96",
+    "lightweight-charts": "^5.3.0",
+    "mcp-handler": "^2.5.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^26.6.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "description": "Web trading client with its own JSON API and MCP server, built on superpos.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/team-mirae/generational-profits.git"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
