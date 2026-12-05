@@ -67,10 +67,14 @@ function Ticket({ inst, q, price, setPrice }: { inst: Instrument; q: Quote | nul
 
   const onGrid = (v: number, step: number) => Math.abs(v / step - Math.round(v / step)) < 1e-6;
   const priceRules: Rule[] = [
-    { label: "a number (0 and negatives are fine)", test: (s) => parseNumber(s) !== null },
+    { label: "a number", test: (s) => parseNumber(s) !== null },
     { label: `a multiple of ${inst.tickSize}`, test: (s) => { const n = parseNumber(s); return n !== null && onGrid(n, inst.tickSize); } },
     ...(inst.minPrice !== null
-      ? [{ label: `at least ${formatPrice(inst.minPrice, { decimals: d })}`, test: (s: string) => { const n = parseNumber(s); return n !== null && n >= inst.minPrice!; } }]
+      ? [{
+          // Name the floor exactly: "0 or more" where zero trades, "at least 10" where it doesn't.
+          label: inst.minPrice === 0 ? "0 or more" : `at least ${formatPrice(inst.minPrice, { decimals: d })}`,
+          test: (s: string) => { const n = parseNumber(s); return n !== null && n >= inst.minPrice!; },
+        }]
       : []),
   ];
   const qtyRules: Rule[] = [
@@ -108,7 +112,16 @@ function Ticket({ inst, q, price, setPrice }: { inst: Instrument; q: Quote | nul
     <div className="gp-panel gp-ticket-panel">
       <h2>Order</h2>
       <Segmented label="Type" options={[{ value: "limit", label: "Limit" }, { value: "market", label: "Market" }]} value={type} onChange={setType} />
-      {type === "limit" && <Field label={`Price (${inst.quoteKind === "yield" ? "%" : inst.currency})`} value={price} onChange={setPrice} rules={priceRules} inputMode="decimal" />}
+      {type === "limit" && (
+        <Field
+          label={`Price (${inst.quoteKind === "yield" ? "%" : inst.currency})`}
+          value={price}
+          onChange={setPrice}
+          rules={priceRules}
+          inputMode="decimal"
+          hint={inst.minPrice === null ? "Zero and negative prices trade on this instrument." : undefined}
+        />
+      )}
       <Field label="Quantity" value={qty} onChange={setQty} rules={qtyRules} inputMode="decimal" />
       <dl className="gp-kv">
         <dt>Est. notional (buy)</dt><dd className="num">{formatPrice(notional("buy"), { decimals: 2 })}</dd>
